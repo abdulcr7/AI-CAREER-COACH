@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { entrySchema } from "@/app/lib/schema";
-import { Sparkles, PlusCircle, X, Pencil, Save, Loader2 } from "lucide-react";
+import { Sparkles, PlusCircle, X, Loader2 } from "lucide-react";
 import { improveWithAI } from "@/actions/resume";
 import { toast } from "sonner";
 import useFetch from "@/hooks/use-fetch";
@@ -27,7 +27,7 @@ const formatDisplayDate = (dateString) => {
   return format(date, "MMM yyyy");
 };
 
-export function EntryForm({ type, entries, onChange }) {
+export function EntryForm({ type, entries, onChange, labels = {} }) {
   const [isAdding, setIsAdding] = useState(false);
 
   const {
@@ -59,7 +59,6 @@ export function EntryForm({ type, entries, onChange }) {
     };
 
     onChange([...entries, formattedEntry]);
-
     reset();
     setIsAdding(false);
   });
@@ -76,7 +75,6 @@ export function EntryForm({ type, entries, onChange }) {
     error: improveError,
   } = useFetch(improveWithAI);
 
-  // Add this effect to handle the improvement result
   useEffect(() => {
     if (improvedContent && !isImproving) {
       setValue("description", improvedContent);
@@ -87,7 +85,6 @@ export function EntryForm({ type, entries, onChange }) {
     }
   }, [improvedContent, improveError, isImproving, setValue]);
 
-  // Replace handleImproveDescription with this
   const handleImproveDescription = async () => {
     const description = watch("description");
     if (!description) {
@@ -97,7 +94,7 @@ export function EntryForm({ type, entries, onChange }) {
 
     await improveWithAIFn({
       current: description,
-      type: type.toLowerCase(), // 'experience', 'education', or 'project'
+      type: type.toLowerCase(),
     });
   };
 
@@ -142,9 +139,8 @@ export function EntryForm({ type, entries, onChange }) {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Input
-                  placeholder="Title/Position"
+                  placeholder={labels.title || "Title/Position"}
                   {...register("title")}
-                  error={errors.title}
                 />
                 {errors.title && (
                   <p className="text-sm text-red-500">{errors.title.message}</p>
@@ -152,9 +148,8 @@ export function EntryForm({ type, entries, onChange }) {
               </div>
               <div className="space-y-2">
                 <Input
-                  placeholder="Organization/Company"
+                  placeholder={labels.organization || "Organization/Company"}
                   {...register("organization")}
-                  error={errors.organization}
                 />
                 {errors.organization && (
                   <p className="text-sm text-red-500">
@@ -169,7 +164,6 @@ export function EntryForm({ type, entries, onChange }) {
                 <Input
                   type="month"
                   {...register("startDate")}
-                  error={errors.startDate}
                 />
                 {errors.startDate && (
                   <p className="text-sm text-red-500">
@@ -182,7 +176,6 @@ export function EntryForm({ type, entries, onChange }) {
                   type="month"
                   {...register("endDate")}
                   disabled={current}
-                  error={errors.endDate}
                 />
                 {errors.endDate && (
                   <p className="text-sm text-red-500">
@@ -209,10 +202,9 @@ export function EntryForm({ type, entries, onChange }) {
 
             <div className="space-y-2">
               <Textarea
-                placeholder={`Description of your ${type.toLowerCase()}`}
+                placeholder={labels.description || `Description of your ${type.toLowerCase()}`}
                 className="h-32"
                 {...register("description")}
-                error={errors.description}
               />
               {errors.description && (
                 <p className="text-sm text-red-500">

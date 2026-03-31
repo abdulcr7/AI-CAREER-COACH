@@ -121,3 +121,31 @@ body {
   height: 100%;
   background: radial-gradient(circle, transparent, rgba(213, 11, 11, 0.9));
 }
+
+/* app/globals.css mein sabse neeche add karein */
+.pdf-mode {
+  background-color: white !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.pdf-mode .wmde-markdown {
+  background-color: white !important;
+  color: black !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* Sabhi headers (Industry Insights, Resume Builder, etc.) ko black karne ke liye */
+.gradient-title {
+  background: none !important;
+  -webkit-text-fill-color: black !important;
+  color: black !important;
+  background-clip: unset !important;
+  background-image: none !important;
+}
+
+/* Titles par se animation hatane ke liye */
+.animate-gradient {
+  animation: none !important;
+}

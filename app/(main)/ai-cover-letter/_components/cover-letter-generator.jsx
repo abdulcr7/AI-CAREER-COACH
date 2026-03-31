@@ -68,6 +68,44 @@ export default function CoverLetterGenerator() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+            {/* Inko Form ke andar sabse upar add karein */}
+<div className="grid grid-cols-2 gap-4 border-b pb-6 mb-6">
+  <div className="space-y-2">
+    <Label htmlFor="name">Full Name</Label>
+    <Input id="name" placeholder="Enter your name" {...register("name")} />
+    {errors.name && <p className="text-sm text-red-500">{errors.name.message}</p>}
+  </div>
+
+  <div className="space-y-2">
+    <Label htmlFor="email">Email Address</Label>
+    <Input id="email" type="email" placeholder="email@example.com" {...register("email")} />
+    {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
+  </div>
+
+  <div className="space-y-2">
+    <Label htmlFor="phone">Phone Number</Label>
+    <Input id="phone" placeholder="Your phone number" {...register("phone")} />
+    {errors.phone && <p className="text-sm text-red-500">{errors.phone.message}</p>}
+  </div>
+
+  <div className="space-y-2">
+    <Label htmlFor="address">Address</Label>
+    <Input id="address" placeholder="City, Country" {...register("address")} />
+    {errors.address && <p className="text-sm text-red-500">{errors.address.message}</p>}
+  </div>
+</div>
+
+<div className="space-y-2">
+  <Label htmlFor="date">Date</Label>
+  <Input 
+    id="date" 
+    type="date" 
+    {...register("date")} 
+  />
+  {errors.date && <p className="text-sm text-red-500">{errors.date.message}</p>}
+</div>
+
             {/* Form fields remain the same */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

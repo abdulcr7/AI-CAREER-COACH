@@ -29,12 +29,18 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 
 const DashboardView = ({ insights }) => {
-  // Transform salary data for the chart
+  // Helper function: Raw numbers ko Lakhs string mein dikhane ke liye
+  const formatSalary = (val) => {
+    return (val / 100000).toFixed(1);
+  };
+
+  // UPDATED LOGIC: Salary data ko Lakhs mein convert karke chart ko dena
   const salaryData = insights.salaryRanges.map((range) => ({
     name: range.role,
-    min: range.min / 1000,
-    max: range.max / 1000,
-    median: range.median / 1000,
+    // Chart ki bars ki height ab 8.0, 12.0 format mein hogi
+    min: range.min / 100000,
+    max: range.max / 100000,
+    median: range.median / 100000,
   }));
 
   const getDemandLevelColor = (level) => {
@@ -66,7 +72,6 @@ const DashboardView = ({ insights }) => {
   const OutlookIcon = getMarketOutlookInfo(insights.marketOutlook).icon;
   const outlookColor = getMarketOutlookInfo(insights.marketOutlook).color;
 
-  // Format dates using date-fns
   const lastUpdatedDate = format(new Date(insights.lastUpdated), "dd/MM/yyyy");
   const nextUpdateDistance = formatDistanceToNow(
     new Date(insights.nextUpdate),
@@ -83,30 +88,22 @@ const DashboardView = ({ insights }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Market Outlook
-            </CardTitle>
+            <CardTitle className="text-sm font-medium">Market Outlook</CardTitle>
             <OutlookIcon className={`h-4 w-4 ${outlookColor}`} />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{insights.marketOutlook}</div>
-            <p className="text-xs text-muted-foreground">
-              Next update {nextUpdateDistance}
-            </p>
+            <p className="text-xs text-muted-foreground">Next update {nextUpdateDistance}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Industry Growth
-            </CardTitle>
+            <CardTitle className="text-sm font-medium">Industry Growth</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {insights.growthRate.toFixed(1)}%
-            </div>
+            <div className="text-2xl font-bold">{insights.growthRate.toFixed(1)}%</div>
             <Progress value={insights.growthRate} className="mt-2" />
           </CardContent>
         </Card>
@@ -118,11 +115,7 @@ const DashboardView = ({ insights }) => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{insights.demandLevel}</div>
-            <div
-              className={`h-2 w-full rounded-full mt-2 ${getDemandLevelColor(
-                insights.demandLevel
-              )}`}
-            />
+            <div className={`h-2 w-full rounded-full mt-2 ${getDemandLevelColor(insights.demandLevel)}`} />
           </CardContent>
         </Card>
 
@@ -134,9 +127,7 @@ const DashboardView = ({ insights }) => {
           <CardContent>
             <div className="flex flex-wrap gap-1">
               {insights.topSkills.map((skill) => (
-                <Badge key={skill} variant="secondary">
-                  {skill}
-                </Badge>
+                <Badge key={skill} variant="secondary">{skill}</Badge>
               ))}
             </div>
           </CardContent>
@@ -146,9 +137,9 @@ const DashboardView = ({ insights }) => {
       {/* Salary Ranges Chart */}
       <Card className="col-span-4">
         <CardHeader>
-          <CardTitle>Salary Ranges by Role</CardTitle>
+          <CardTitle>Salary Ranges by Role (Lakhs INR)</CardTitle>
           <CardDescription>
-            Displaying minimum, median, and maximum salaries (in thousands)
+            Displaying minimum, median, and maximum salaries in Lakhs per Annum (LPA)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -157,16 +148,17 @@ const DashboardView = ({ insights }) => {
               <BarChart data={salaryData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
-                <YAxis />
+                {/* Y-Axis format update: Ab ye seedha 5L, 10L dikhayega */}
+                <YAxis tickFormatter={(val) => `₹${val}L`} />
                 <Tooltip
                   content={({ active, payload, label }) => {
                     if (active && payload && payload.length) {
                       return (
                         <div className="bg-background border rounded-lg p-2 shadow-md">
-                          <p className="font-medium">{label}</p>
+                          <p className="font-medium mb-1">{label}</p>
                           {payload.map((item) => (
-                            <p key={item.name} className="text-sm">
-                              {item.name}: ${item.value}K
+                            <p key={item.name} className="text-sm text-muted-foreground">
+                              {item.name}: <span className="font-bold text-foreground">₹{item.value.toFixed(1)}L</span>
                             </p>
                           ))}
                         </div>
@@ -175,23 +167,21 @@ const DashboardView = ({ insights }) => {
                     return null;
                   }}
                 />
-                <Bar dataKey="min" fill="#94a3b8" name="Min Salary (K)" />
-                <Bar dataKey="median" fill="#64748b" name="Median Salary (K)" />
-                <Bar dataKey="max" fill="#475569" name="Max Salary (K)" />
+                <Bar dataKey="min" fill="#94a3b8" name="Min Salary" />
+                <Bar dataKey="median" fill="#64748b" name="Median Salary" />
+                <Bar dataKey="max" fill="#475569" name="Max Salary" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
 
-      {/* Industry Trends */}
+      {/* Industry Trends & Recommended Skills */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card>
           <CardHeader>
             <CardTitle>Key Industry Trends</CardTitle>
-            <CardDescription>
-              Current trends shaping the industry
-            </CardDescription>
+            <CardDescription>Current trends shaping the industry</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-4">
@@ -213,9 +203,7 @@ const DashboardView = ({ insights }) => {
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {insights.recommendedSkills.map((skill) => (
-                <Badge key={skill} variant="outline">
-                  {skill}
-                </Badge>
+                <Badge key={skill} variant="outline">{skill}</Badge>
               ))}
             </div>
           </CardContent>
@@ -226,3 +214,4 @@ const DashboardView = ({ insights }) => {
 };
 
 export default DashboardView;
+

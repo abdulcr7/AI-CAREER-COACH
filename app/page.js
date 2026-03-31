@@ -186,27 +186,33 @@ export default function LandingPage() {
 
       {/* CTA Section */}
       <section className="w-full">
-        <div className="mx-auto py-24 gradient rounded-lg">
-          <div className="flex flex-col items-center justify-center space-y-4 text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground sm:text-4xl md:text-5xl">
-              Ready to Accelerate Your Career?
-            </h2>
-            <p className="mx-auto max-w-[600px] text-primary-foreground/80 md:text-xl">
-              Join thousands of professionals who are advancing their careers
-              with AI-powered guidance.
-            </p>
-            <Link href="/dashboard" passHref>
-              <Button
-                size="lg"
-                variant="secondary"
-                className="h-11 mt-5 animate-bounce"
-              >
-                Start Your Journey Today <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+  {/* Maine 'gradient' class hata kar 'bg-gray-100' aur border diya hai taaki black text dikhe */}
+  <div className="mx-auto py-24 bg-gray-100 rounded-lg border border-gray-200">
+    <div className="flex flex-col items-center justify-center space-y-4 text-center max-w-3xl mx-auto">
+      
+      {/* text-primary-foreground ko badal kar text-black kar diya */}
+      <h2 className="text-3xl font-bold tracking-tighter text-black sm:text-4xl md:text-5xl">
+        Ready to Accelerate Your Career?
+      </h2>
+      
+      {/* text-primary-foreground/80 ko badal kar text-gray-800 kar diya */}
+      <p className="mx-auto max-w-[600px] text-gray-800 md:text-xl">
+        Join thousands of professionals who are advancing their careers
+        with AI-powered guidance.
+      </p>
+      
+      <Link href="/dashboard" passHref>
+        <Button
+          size="lg"
+          variant="default" // variant="secondary" aksar white hota hai, 'default' black rahega
+          className="h-11 mt-5 animate-bounce"
+        >
+          Start Your Journey Today <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      </Link>
+    </div>
+  </div>
+</section>
     </>
   );
 }

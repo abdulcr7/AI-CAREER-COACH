@@ -69,4 +69,10 @@ export const coverLetterSchema = z.object({
   companyName: z.string().min(1, "Company name is required"),
   jobTitle: z.string().min(1, "Job title is required"),
   jobDescription: z.string().min(1, "Job description is required"),
+  // Naye fields jo aapne maange:
+  name: z.string().min(1, "Your name is required"),
+  address: z.string().min(1, "Your address is required"),
+  phone: z.string().min(1, "Phone number is required"),
+  email: z.string().email("Invalid email address"),
+  date: z.string().min(1, "Date is required"),
 });
