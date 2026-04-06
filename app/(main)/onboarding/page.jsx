@@ -3,7 +3,7 @@ import { industries } from "@/data/industries";
 import OnboardingForm from "./_components/onboarding-form";
 import { getUserOnboardingStatus } from "@/actions/user";
 
-export const dynamic = "force-dynamic";
+// export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage() {
   // Check if user is already onboarded

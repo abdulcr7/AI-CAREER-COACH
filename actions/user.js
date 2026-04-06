@@ -1,49 +1,36 @@
 "use server";
 
 import { db } from "@/lib/prisma";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { generateAIInsights } from "./dashboard";
-
-// Helper function: User ko check karne aur create karne ke liye
-async function getOrCreateUser(userId) {
-  let user = await db.user.findUnique({
-    where: { clerkUserId: userId },
-  });
-
-  if (!user) {
-    const clerkUser = await currentUser();
-    // Clerk user check taaki background sync mein error na aaye
-    if (!clerkUser) return null;
-
-    user = await db.user.create({
-      data: {
-        clerkUserId: userId,
-        email: clerkUser.emailAddresses[0].emailAddress,
-        name: `${clerkUser.firstName || ""} ${clerkUser.lastName || ""}`.trim(),
-      },
-    });
-  }
-  return user;
-}
 
 export async function updateUser(data) {
   const { userId } = await auth();
   if (!userId) throw new Error("Unauthorized");
 
-  const user = await getOrCreateUser(userId);
-  if (!user) throw new Error("User profile sync failed");
+  const user = await db.user.findUnique({
+    where: { clerkUserId: userId },
+  });
+
+  if (!user) throw new Error("User not found");
 
   try {
+    // Start a transaction to handle both operations
     const result = await db.$transaction(
       async (tx) => {
+        // First check if industry exists
         let industryInsight = await tx.industryInsight.findUnique({
-          where: { industry: data.industry },
+          where: {
+            industry: data.industry,
+          },
         });
 
+        // If industry doesn't exist, create it with default values
         if (!industryInsight) {
           const insights = await generateAIInsights(data.industry);
-          industryInsight = await tx.industryInsight.create({
+
+          industryInsight = await db.industryInsight.create({
             data: {
               industry: data.industry,
               ...insights,
@@ -52,23 +39,28 @@ export async function updateUser(data) {
           });
         }
 
+        // Now update the user
         const updatedUser = await tx.user.update({
-          where: { id: user.id },
+          where: {
+            id: user.id,
+          },
           data: {
             industry: data.industry,
-            experience: Number(data.experience),
+            experience: data.experience,
             bio: data.bio,
-            skills: data.skills ? data.skills.split(",").map((s) => s.trim()) : [],
+            skills: data.skills,
           },
         });
 
         return { updatedUser, industryInsight };
       },
-      { timeout: 15000 } // Timeout thoda badhaya hai AI generation ke liye
+      {
+        timeout: 10000, // default: 5000
+      }
     );
 
     revalidatePath("/");
-    return result.updatedUser;
+    return result.user;
   } catch (error) {
     console.error("Error updating user and industry:", error.message);
     throw new Error("Failed to update profile");
@@ -76,18 +68,30 @@ export async function updateUser(data) {
 }
 
 export async function getUserOnboardingStatus() {
-  try {
-    const { userId } = await auth();
-    // Agar login nahi hai toh crash hone ke bajaye silent exit
-    if (!userId) return { isOnboarded: false };
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
 
-    const user = await getOrCreateUser(userId);
-    
+  const user = await db.user.findUnique({
+    where: { clerkUserId: userId },
+  });
+
+  if (!user) throw new Error("User not found");
+
+  try {
+    const user = await db.user.findUnique({
+      where: {
+        clerkUserId: userId,
+      },
+      select: {
+        industry: true,
+      },
+    });
+
     return {
       isOnboarded: !!user?.industry,
     };
   } catch (error) {
     console.error("Error checking onboarding status:", error);
-    return { isOnboarded: false };
+    throw new Error("Failed to check onboarding status");
   }
 }
